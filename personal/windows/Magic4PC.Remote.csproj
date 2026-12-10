@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net6.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>Magic4PC.Remote</AssemblyName>
+    <Product>Magic4PC Remote</Product>
+    <Upstream Condition="'$(Upstream)' == ''">$(MSBuildThisFileDirectory)..\vendor\magic4pc_install\magic4pc_win_pack_1.0.1.0_x64\magic4pc_win</Upstream>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="magic4pc" HintPath="$(Upstream)\magic4pc.dll" />
+    <Reference Include="Newtonsoft.Json" HintPath="$(Upstream)\Newtonsoft.Json.dll" />
+    <Reference Include="PInvoke.User32" HintPath="$(Upstream)\PInvoke.User32.dll" />
+    <Reference Include="PInvoke.Kernel32" HintPath="$(Upstream)\PInvoke.Kernel32.dll" />
+    <Reference Include="PInvoke.Windows.Core" HintPath="$(Upstream)\PInvoke.Windows.Core.dll" />
+    <Reference Include="PInvoke.Windows.ShellScalingApi" HintPath="$(Upstream)\PInvoke.Windows.ShellScalingApi.dll" />
+  </ItemGroup>
+</Project>

@@ -2,6 +2,8 @@
 
 Allows you to use the magic remote on your webOS LG TV as a mouse for your PC.
 
+This fork includes a Windows Forms client and a webOS update for a personal Magic Remote layout. See the [按键表和安装说明](personal/README.md) for scroll-wheel input, green for Enter, yellow for right-click and red for the Typeless shortcut.
+
 # Installing
 
 This project consists of two applications, one for on your tv and one for on your pc.
