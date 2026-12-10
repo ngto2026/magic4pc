@@ -1,32 +1,63 @@
-# Magic4PC
+# Magic4PC 个人键位版
 
-Allows you to use the magic remote on your webOS LG TV as a mouse for your PC.
+用 LG Magic Remote 在电视上操作 Windows。电脑通过 HDMI 把桌面显示在电视上，电视上的 Magic4PC 通过局域网把遥控器动作传给电脑。我把最常用的左击和滚动都放在滚轮上，彩色键留给听写、回车、右击和退出。
 
-This fork includes a Windows Forms client and a webOS update for a personal Magic Remote layout. See the [按键表和安装说明](personal/README.md) for scroll-wheel input, green for Enter, yellow for right-click and red for the Typeless shortcut.
+## 我的遥控器键位
 
-# Installing
+| 遥控器操作 | Windows 上的效果 |
+| --- | --- |
+| 移动遥控器 | 移动鼠标指针 |
+| 按下滚轮中央的确认键 | 鼠标左键单击 |
+| 向上或向下转动滚轮 | 鼠标滚轮向上或向下滚动 |
+| 红键 | 发送菜单键，触发 Typeless 听写（需先绑定） |
+| 绿键 | 回车（Enter） |
+| 黄键 | 鼠标右键单击 |
+| 蓝键 | Esc |
+| 上、下、左、右方向键 | 对应的键盘方向键 |
+| 播放键或暂停键（如有） | 切换媒体播放和暂停 |
 
-This project consists of two applications, one for on your tv and one for on your pc.
-You can find the latest release on the [releases page](https://github.com/Wouterdek/magic4pc/releases).
-Download and extract the `win_install.zip` file, make sure [developer mode is enabled on your PC](https://docs.microsoft.com/en-us/gaming/game-bar/guide/developer-mode) and run the `install_x64.bat` (or `install_arm64.bat`) file to install the Windows client app.
+**用红键听写**时，在 Windows 上打开 Typeless，把听写快捷键设为菜单键（`VK_APPS`，在我的 Typeless 里显示为 `unknown-93`）。点进文本框后就可以用红键听写，声音来自 Typeless 选定的电脑麦克风。
 
-You will also need the webOS app, which is available as an .ipk file in the release.
-To install the .ipk, first install the [webOS TV SDK](https://webostv.developer.lge.com/sdk/installation/download-installer/) on your PC, make sure your TV is [rooted](rootmy.tv) (and ready for ssh: see [here](https://webostv.developer.lge.com/develop/app-test/using-devmode-app#connectingTVandPC) and [here](https://github.com/webosbrew/webos-homebrew-channel/blob/main/README.md#development-tv-setup)) or you have enabled [developer mode](https://webostv.developer.lge.com/develop/app-test/using-devmode-app/), and then install the app from the webOS TV CLI using `ares-install --device YOUR_DEVICE_ID_HERE me.wouterdek.magic4pc_1.0.0_all.ipk`. Find your device id with `ares-install --device-list`.
+## 安装
 
-# Usage
+### 1. 准备电脑和安装文件
 
-To connect, make sure your TV and PC are connected to the same network, open the app on both devices, and the TV should appear in the windows app as an option to connect.
-After connecting, you can move the remote to move the cursor, use the red/green buttons for left/right click, orange/blue for enter/escape and play/pause for media play/pause.
-If the cursor is on the wrong screen, select the correct one in the PC app settings and restart the app.
+把 Windows x64 电脑通过 HDMI 接到 LG webOS 电视，并让两台设备连入同一局域网。在电脑上准备 .NET 6 SDK（x64）、Python 3.10 或更高版本，以及用于配对和安装电视应用的 [LG webOS CLI](https://webostv.developer.lge.com/develop/tools/cli-installation)。
 
-# Building from source
+在本仓库页面选择 **Code → Download ZIP** 并解压，或用 Git 克隆本仓库。从上游下载 `win_install.zip` 和 `me.wouterdek.magic4pc_1.0.0_all.ipk`，把两个文件放到仓库根目录（与本 README 同级）。以下命令都在这个目录的 PowerShell 中运行。[上游 1.0.1 下载页](https://github.com/Wouterdek/magic4pc/releases/tag/1.0.1)
 
-## The WebOS IPK
-* Install Node.js v14.15.1
-* Go to `webos/` directory
-* Run `npm install` to install dependencies
-* Run `npm run build` to build the application
-* Run `npm run package` to create ipk (application package)
+### 2. 构建 Windows 客户端
 
-## The Windows app
-Install Visual Studio 2019 or later with WinUI 3.0 (and WindowsAppSDK), open up `/pc/magic4pc.sln` and publish the app with sideloading enabled.
+解压上游 Windows 包取得通信库，再编译带有个人键位的客户端。
+
+```powershell
+Expand-Archive -LiteralPath .\win_install.zip -DestinationPath .\personal\vendor
+dotnet build .\personal\windows\Magic4PC.Remote.csproj -c Release
+```
+
+### 3. 配对电视并安装电视端
+
+在电视应用商店安装 **Developer Mode**，登录 LG 开发者账号并开启 **Dev Mode Status**。电视重启后，重新打开 Developer Mode，开启 **Key Server**。[LG 官方配对图解](https://webostv.developer.lge.com/develop/getting-started/developer-mode-app)
+
+在电脑运行 `ares-setup-device`，选择 `add`，设备名填 `my-tv`，IP 填电视上显示的地址，端口填 `9922`，用户名填 `prisoner`。运行下面第一条命令时，按提示输入电视上显示的配对码（Passphrase），然后生成并安装支持确认键和滚轮的电视包。
+
+```powershell
+ares-novacom --device my-tv --getkey
+python .\personal\webos\repack.py .\me.wouterdek.magic4pc_1.0.0_all.ipk .\personal\me.wouterdek.magic4pc_1.0.2_all.ipk
+ares-install --device my-tv .\personal\me.wouterdek.magic4pc_1.0.2_all.ipk
+ares-launch --device my-tv me.wouterdek.magic4pc
+```
+
+### 4. 开始使用
+
+在电视上的 Magic4PC 里点左上角齿轮，选择电脑接入的 HDMI 口，保持应用打开。在电脑上启动客户端，它会自动寻找电视。
+
+```powershell
+.\personal\windows\bin\Release\net6.0-windows\Magic4PC.Remote.exe
+```
+
+看到「已连接 LG 电视」后，晃动遥控器，把指针移到 Windows 的文件图标上，按一下滚轮中央就能选中它。如果光标出现在另一块屏幕上，在客户端的「遥控器要控制的显示器」中选中电视即可。[手动指定电视 IP 等选项](personal/README.md)
+
+## 致谢
+
+感谢 **Wouter De Keersmaecker（Wouterdek）** 开发并开源 Magic4PC，让 LG 遥控器可以直接当作电脑鼠标。我在原作的电视应用和 Windows 通信库基础上，补上了滚轮和确认键的转发，并按自己的习惯调整了键位。[原版 Magic4PC](https://github.com/Wouterdek/magic4pc) · [MIT 许可证](LICENSE)
